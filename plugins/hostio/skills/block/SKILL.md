@@ -1,0 +1,16 @@
+---
+name: block
+description: Mark a Hostio work order blocked with a clear reason. When the blocker is a change another team must make (usually a backend API change or fix), also opens a linked request so it reopens automatically when that is done.
+argument-hint: "[ID] [reason]"
+allowed-tools: Bash(hostio-kit:*), mcp__claude-artifacts__db_get, mcp__claude-artifacts__db_write
+---
+
+# Block a work order
+
+Load the `hostio:board` skill first.
+
+1. ID = the argument, or the one in `hostio-kit active`. Get a one-sentence reason from the user if none was given: what is missing, where (endpoint, field, screen, guide section), and what was tried.
+2. If another team must change something, create the request first with the `hostio:request` procedure, `unblocks: [<ID>]`.
+3. `db_get orders/<ID>`, then `update` with `ifVersion`: `status: "blocked"`, `blocked: {reason, requestId, at}`, `updatedAt`, history `{action: "blocked", note: reason}`.
+4. Run `hostio-kit deactivate` if this was the active order.
+5. Tell the user the order is blocked, and the request ID if one was opened.

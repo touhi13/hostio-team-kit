@@ -1,0 +1,7 @@
+{
+  "name": "hostio",
+  "version": "0.1.0",
+  "description": "Hostio team kit: backend hands API changes over as work orders on the shared Hostio board; frontend and mobile pick them up, build, and hand them back with proof.",
+  "author": { "name": "Onest Tech" },
+  "keywords": ["hostio", "work-orders", "handover", "team"]
+}

@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# hostio-kit: small, deterministic helpers the hostio skills call through Bash.
+# State is per clone, under .git/hostio-kit/ (never committed, never in a release zip).
+set -u
+SELF=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+. "$SELF/../scripts/lib.sh"
+ROOT=$(project_root)
+cmd=${1:-help}
+[ $# -gt 0 ] && shift
+
+case "$cmd" in
+  team) detect_team "$ROOT" ;;
+  board) board_slug "$ROOT" ;;
+  whoami)
+    n=$(config_get "$ROOT" name)
+    [ -n "$n" ] || n=$(git -C "$ROOT" config user.name 2>/dev/null)
+    printf '%s\n' "${n:-unknown}" ;;
+  config)
+    case "${1:-}" in
+      get) config_get "$ROOT" "${2:?key}" ;;
+      set)
+        case "${2:-}" in team|board|name|spec_dir|fe_repo|mob_repo) ;; *) echo "keys: team board name spec_dir fe_repo mob_repo" >&2; exit 2;; esac
+        config_set "$ROOT" "$2" "${3:?value}" && echo "$2=$3" ;;
+      *) sd=$(state_dir "$ROOT") && cat "$sd/config" 2>/dev/null ;;
+    esac ;;
+  spec-dir)
+    # Where this clone reads the guides from. Explicit config wins; then the sibling checkout.
+    d=$(config_get "$ROOT" spec_dir)
+    if [ -z "$d" ]; then
+      case "$(detect_team "$ROOT")" in
+        be) d="$ROOT/docs" ;;
+        fe) d="$ROOT/../hostio/docs" ;;
+        mob) if [ -d "$ROOT/../hostio-pos-mobile-docs" ]; then d="$ROOT/../hostio-pos-mobile-docs"; else d="$ROOT/../hostio/docs"; fi ;;
+      esac
+    fi
+    if [ -n "$d" ] && [ -d "$d" ]; then (cd "$d" && pwd); else echo "missing: ${d:-unset} (set it: hostio-kit config set spec_dir <folder with the guides>)" >&2; exit 1; fi ;;
+  activate)
+    id=${1:?work order id}; sd=$(state_dir "$ROOT") || exit 1
+    printf '%s %s %s\n' "$id" "$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo none)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$sd/active"
+    rm -f "$sd/reminded"; echo "active: $id" ;;
+  deactivate) sd=$(state_dir "$ROOT") && rm -f "$sd/active" "$sd/reminded" && echo "no active work order" ;;
+  active) sd=$(state_dir "$ROOT") && { [ -f "$sd/active" ] && cat "$sd/active" || true; } ;;
+  branch)
+    # branch <ID> <title words...> -> feat/FE-420-transfer-button
+    id=${1:?id}; shift
+    slug=$(printf '%s' "$*" | tr '[:upper:]' '[:lower:]' | sed -e 's/[^a-z0-9]\{1,\}/-/g' -e 's/^-//' -e 's/-$//' | cut -c1-40 | sed 's/-$//')
+    printf 'feat/%s%s\n' "$id" "${slug:+-$slug}" ;;
+  me-key)
+    # board-safe key for this person (letters, digits, - only)
+    "$0" whoami | tr '[:upper:]' '[:lower:]' | sed -e 's/[^a-z0-9]\{1,\}/-/g' -e 's/^-//' -e 's/-$//' ;;
+  req-id)
+    # req-id <from team> -> REQ-FE-20261209-3fa2
+    from=$(printf '%s' "${1:-$(detect_team "$ROOT")}" | tr '[:lower:]' '[:upper:]')
+    hex=$(od -An -N2 -tx1 /dev/urandom 2>/dev/null | tr -d ' \n')
+    printf 'REQ-%s-%s-%s\n' "$from" "$(date -u +%Y%m%d)" "${hex:-$(date +%S%M)}" ;;
+  now) date -u +%Y-%m-%dT%H:%M:%SZ ;;
+  extract)
+    command -v node >/dev/null 2>&1 || { echo "node is needed for extract (backend only)" >&2; exit 1; }
+    exec node "$SELF/../scripts/extract-handover.mjs" --repo "$ROOT" "$@" ;;
+  apply-status)
+    command -v node >/dev/null 2>&1 || { echo "node is needed for apply-status (backend only)" >&2; exit 1; }
+    exec node "$SELF/../scripts/apply-status.mjs" --repo "$ROOT" "$@" ;;
+  pending) pending_rows "$ROOT" ;;
+  published-add)
+    # published-add ID SPECSHA [ID SPECSHA ...]
+    sd=$(state_dir "$ROOT") || exit 1; touch "$sd/published"
+    while [ $# -ge 2 ]; do
+      grep -v "^$1 " "$sd/published" > "$sd/published.tmp"; printf '%s %s\n' "$1" "$2" >> "$sd/published.tmp"; mv "$sd/published.tmp" "$sd/published"
+      shift 2
+    done
+    echo "recorded" ;;
+  snooze)
+    h=${1:-4}; sd=$(state_dir "$ROOT") || exit 1
+    echo $(( $(date +%s) + h * 3600 )) > "$sd/snooze"; echo "stop checks snoozed for ${h}h" ;;
+  unsnooze) sd=$(state_dir "$ROOT") && rm -f "$sd/snooze" && echo "stop checks on" ;;
+  help|*)
+    cat <<'EOF'
+hostio-kit <command>
+  team | board | whoami | me-key | spec-dir | now
+  req-id [from team]                       new request id, e.g. REQ-FE-20261209-3fa2
+  config [get <key> | set <key> <value>]   keys: team board name spec_dir fe_repo mob_repo
+  activate <ID> | deactivate | active      local "I am working on" marker
+  branch <ID> <title...>                   branch name for a work order
+  extract [extract-handover args]          backend: read task rows and guides
+  apply-status --set ID=status ...         backend: write statuses into the task list
+  pending                                  backend: rows not yet published (ID SHA STATUS)
+  published-add <ID> <SHA> ...             backend: record what the board has
+  snooze [hours] | unsnooze                pause the Stop hook reminders
+EOF
+    ;;
+esac
