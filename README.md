@@ -4,6 +4,8 @@ A Claude Code plugin for the three Hostio repositories. When the backend ships a
 
 Board: https://claude.ai/artifact/FytQmt3k3eRvo2MXXEZCkT (slug `7951465b-65b7-4c6b-9685-727370e55074`)
 
+Hostio is sold on CodeCanyon, so the kit works together with the **CodeCanyon kit** (plugin `codecanyon`, marketplace `codecanyon-kit`). Installing `hostio` installs it too. It gives Claude the CodeCanyon standards while it writes code, checks every edited file, and adds a CodeCanyon check to every hand-in. The owner's audit of all three parts becomes work orders for the team that owns each finding.
+
 ```
 backend (hostio)                    board (artifact db)                 frontend / mobile
 ───────────────                     ───────────────────                 ─────────────────
@@ -16,13 +18,17 @@ commit                   │
 task list 🔍→✅, guide status line
                               orders/REQ-…   open      ◄── /hostio:block + /hostio:request
 /hostio:next (backend) ──────► done ──► reopens the blocked order
+
+owner: /hostio:audit ────────► orders/CC-FE-NXT-IMAGES ──► /hostio:next  rule text + places
+  (codecanyon audit of        next audit: none left ◄──── /hostio:done  cc check --rule → 0 left
+   API, web and app)          → done; back after a merged fix → open
 ```
 
 ## Who uses what
 
 | Person | Repository | Main commands |
 |---|---|---|
-| Backend developer | `hostio` (Laravel API) | `/hostio:handover`, `/hostio:sync`, `/hostio:status`, `/hostio:next` (requests) |
+| Backend developer, owner | `hostio` (Laravel API) | `/hostio:handover`, `/hostio:sync`, `/hostio:audit`, `/hostio:status`, `/hostio:next` (requests, `CC-BE-…`) |
 | Frontend developer | `Restaurant-Hostio` (Next.js) | `/hostio:next`, `/hostio:done`, `/hostio:block`, `/hostio:request` |
 | Mobile developer | `hostio_pos_app` (Flutter) | `/hostio:next`, `/hostio:done`, `/hostio:block`, `/hostio:request` |
 
@@ -39,16 +45,17 @@ The team is detected from the repository (`artisan` + `docs/project-task-list.md
    - frontend: the backend repository `hostio` beside `Restaurant-Hostio` (the kit reads `../hostio/docs`);
    - mobile: `hostio-pos-mobile-docs` beside `hostio_pos_app`.
    Different layout: `hostio-kit config set spec_dir <folder with the guides>`.
-3. Add the marketplace once per machine, from the kit's git repository or a local copy:
+3. Add both marketplaces once per machine (Node.js 20 or later must be installed; the CodeCanyon kit runs on it):
    ```
+   claude plugin marketplace add touhi13/codecanyon-kit
    claude plugin marketplace add <git URL of this kit, or C:/path/to/hostio-team-kit>
    ```
 4. Inside your repository folder, install the plugin **for this repository only**:
    ```
    claude plugin install hostio@hostio-team --scope local
    ```
-   `local` writes only to `.claude/settings.local.json` in that repository, which git ignores. Nothing is committed, and nothing reaches a CodeCanyon zip.
-5. Start Claude Code in the repository and run `/hostio:doctor`. Fix whatever it marks ✗.
+   This also installs `codecanyon@codecanyon-kit` at the same scope (a declared dependency). `local` writes only to `.claude/settings.local.json` in that repository, which git ignores. Nothing is committed, and nothing reaches a CodeCanyon zip.
+5. Start Claude Code in the repository and run `/hostio:doctor`. Fix whatever it marks ✗. On a developer's machine it offers `hostio-kit cc setup`, which writes `../hostio-submission/codecanyon.json` with `"role": "developer"` (outside every repository) and registers it, so the CodeCanyon kit knows this repository belongs to Hostio. The owner's machine already has the real config; never run setup there.
 
 ## Daily work
 
@@ -57,11 +64,12 @@ The team is detected from the repository (`artisan` + `docs/project-task-list.md
 1. Make the API change as usual: code, tests, the new `frontend-guide-v{N}.md` / `mobile-pos-guide-v{N}.md`, and the B/M rows in `docs/project-task-list.md` (`.ai/rules/app.md`). Commit.
 2. Run `/hostio:handover`. If you forget, the Stop hook lists the rows that are not on the board yet.
 3. Later, `/hostio:sync`: check what came back for review, accept it or send it back with a note, and the task list and guide status lines are written for you. Requests from the other teams are listed there too.
+4. Before a release, or whenever the team should see the CodeCanyon state: `/hostio:audit` (owner). It audits the API, web app and POS app with the CodeCanyon kit, publishes one `CC-<TEAM>-<RULE>` order per repository and rule (places as `file:line`, never the code), closes the ones that are clean now and reopens the ones that came back after a merged fix. Findings that need a decision rather than code (gates) stay with the owner.
 
 **Frontend and mobile**
 
-1. `/hostio:status` shows your queue; `/hostio:next` (or `/hostio:next FE-420`) claims one, creates `feat/FE-420-…`, reads the guide section, and plans the change. Then build it with Claude as usual and commit with the ID in the message.
-2. `/hostio:done` runs your checks on the final commit and hands the order in with the commit, branch, check results and acceptance evidence. If you forget, the Stop hook reminds you once after a new commit.
+1. `/hostio:status` shows your queue; `/hostio:next` (or `/hostio:next FE-420`) claims one, creates `feat/FE-420-…`, reads the guide section, loads the CodeCanyon standards and plans the change. Then build it with Claude as usual and commit with the ID in the message. For a `CC-…` order the specification is the CodeCanyon rule: `hostio-kit cc rule <ID>` and `hostio-kit cc check --rule <ID>` show it and every place left.
+2. `/hostio:done` runs your checks on the final commit, then `hostio-kit cc check`: a new CodeCanyon blocker or high on the lines you changed stops the hand-in (older findings elsewhere do not). Then it hands the order in with the commit, branch, check results and acceptance evidence. If you forget, the Stop hook reminds you once after a new commit.
 3. Stuck because the API is missing something? `/hostio:block FE-420 <reason>` opens a linked request for the backend. When the backend finishes it, your order reopens automatically.
 
 ## Status
@@ -86,9 +94,21 @@ The team is detected from the repository (`artisan` + `docs/project-task-list.md
 | `/hostio:request [be\|fe\|mob] <need>` | A request work order for another team |
 | `/hostio:handover [IDs\|epic]` | Backend: publish new or changed rows (same ID = update, never a duplicate) |
 | `/hostio:sync [accept-all]` | Backend: accept or send back, write statuses into the docs, list requests |
+| `/hostio:audit [--min medium] [yes]` | Owner: CodeCanyon audit of every part → `CC-…` work orders; closes clean ones, reopens ones that came back |
 | `/hostio:doctor` | Setup check with fixes |
 
-`hostio-kit` (on Claude's Bash path while the plugin is on) holds the deterministic parts: `team`, `board`, `whoami`, `spec-dir`, `active`, `branch`, `pending`, `extract`, `apply-status`, `snooze <hours>`, `config set <key> <value>`. Run `hostio-kit help`.
+`hostio-kit` (on Claude's Bash path while the plugin is on) holds the deterministic parts: `team`, `board`, `whoami`, `spec-dir`, `active`, `branch`, `pending`, `extract`, `apply-status`, `snooze <hours>`, `config set <key> <value>`, and `cc …`, the bridge to the CodeCanyon kit (`locate`, `where`, `setup`, `check`, `rule`, `audit`, `orders`). Run `hostio-kit help`.
+
+### How the two kits talk
+
+The plugins never call each other's internals. `hostio-kit cc` runs the CodeCanyon kit's command line (`cc.mjs`, found on Claude's Bash path, in the plugin registry, or at `hostio-kit config set cc_cli <path>`) and reads its versioned JSON: `version --json`, `where --json`, `audit --json --parts .` (audit interface 1). A CodeCanyon kit older than 1.4.0-beta.2 or with another interface is refused with the update command. Claude also uses the CodeCanyon skills directly (`codecanyon:standards` while building), and the CodeCanyon kit's own hooks check each edited file once the repository is covered by a `codecanyon.json`.
+
+| Machine | codecanyon.json | What runs |
+|---|---|---|
+| Owner (backend) | `hostio-submission/codecanyon.json`, role owner | Everything: standards, edit checks, `cc check`, `/hostio:audit`, gates, package, listing, submit |
+| Frontend / mobile developer | written by `hostio-kit cc setup`, role developer | Standards, edit checks, `cc check` on hand-in. Gates, `build` and `/hostio:audit` refuse |
+
+The developer config comes from `plugins/hostio/codecanyon/hostio.json` (product name, brand and author patterns, component folders). When the owner changes brand patterns or waivers, update that file and release the kit.
 
 ## How it stays safe
 
@@ -98,6 +118,7 @@ The team is detected from the repository (`artisan` + `docs/project-task-list.md
 - **Done means accepted.** Developers hand work in (`review`) with the commit and the check output of that session. Only the backend's `/hostio:sync` marks it `done`, after it checks the commit exists in that repository.
 - **No lost updates.** Every board write is version-checked (`ifVersion`). A refused write is re-read and decided again, never retried blindly.
 - **Local state stays local.** The kit keeps its markers under `.git/hostio-kit/` in each clone: never committed, never in a release zip.
+- **CodeCanyon findings reach the board as places only.** Audit orders carry the rule, the CodeCanyon kit's fix text and `file:line` places; never a finding's message or code, which can quote part of a secret. The proof line of `cc check` is fixed text.
 - **Hooks never nag in a loop.** The Stop hook fires once per new pending list or new commit, never while Claude is already continuing for it, and `hostio-kit snooze 4` pauses it.
 
 ## Updating the kit
@@ -116,3 +137,6 @@ The team is detected from the repository (`artisan` + `docs/project-task-list.md
 | Wrong team | `hostio-kit config set team fe` |
 | Guide not found | `hostio-kit config set spec_dir <folder>`, or pull the backend / mobile-docs repository |
 | Stop hook keeps asking (backend) | Run `/hostio:handover`, or `hostio-kit snooze 4` if the rows are not ready |
+| "CodeCanyon kit … is needed" | `claude plugin marketplace add touhi13/codecanyon-kit`, `claude plugin install codecanyon@codecanyon-kit --scope local`, `/reload-plugins`; "too old" → `claude plugin update codecanyon@codecanyon-kit` |
+| `cc check` says no codecanyon.json covers the repository | `hostio-kit cc setup` (developer machines only) |
+| A sibling clone has another folder name | `hostio-kit config set be_repo` / `fe_repo` / `mob_repo <folder>`, then delete `../hostio-submission/codecanyon.json` and run setup again |

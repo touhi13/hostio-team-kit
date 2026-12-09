@@ -2,12 +2,14 @@
   "name": "hostio-team",
   "owner": { "name": "Onest Tech" },
   "metadata": { "description": "Internal Claude Code kit for the Hostio backend, frontend and mobile repositories." },
+  "allowCrossMarketplaceDependenciesOn": ["codecanyon-kit"],
   "plugins": [
     {
       "name": "hostio",
       "source": "./plugins/hostio",
-      "description": "Work-order handover between the Hostio backend, frontend and mobile teams, on the shared Hostio board.",
-      "version": "0.1.0"
+      "description": "Work-order handover between the Hostio backend, frontend and mobile teams, on the shared Hostio board, with the CodeCanyon kit's checks built in.",
+      "version": "0.2.0",
+      "dependencies": [{ "name": "codecanyon", "marketplace": "codecanyon-kit" }]
     }
   ]
 }

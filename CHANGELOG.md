@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0 — 2026-12-09
+
+Works together with the CodeCanyon kit (plugin `codecanyon` 1.4.0-beta.2 or later).
+
+- Dependency: installing `hostio` installs `codecanyon@codecanyon-kit` at the same scope (`allowCrossMarketplaceDependenciesOn` in the marketplace).
+- `hostio-kit cc`: `locate`, `where`, `setup` (developer `codecanyon.json` with role developer, outside the repositories), `check` (new blocker or high on changed lines; `--rule` for audit orders), `rule`, `audit` and `orders` (owner).
+- `/hostio:audit`: the owner's CodeCanyon audit of all parts becomes `CC-<TEAM>-<RULE>` work orders; clean ones close, ones that come back after a merged fix reopen, decisions stay with the owner.
+- `/hostio:next` loads `codecanyon:standards` and reads the rule for audit orders; `/hostio:done` requires `cc check`; `/hostio:sync` expects its proof line; `/hostio:doctor` checks the CodeCanyon kit and the product config; `/hostio:status` counts audit orders apart.
+- SessionStart says the code is sold on CodeCanyon and warns when the CodeCanyon kit is missing.
+- Board page shows audit orders with their rule, places and fix.
+- Config keys `be_repo`, `cc_cli`, `base_branch`; `hostio-kit state`. 25 tests.
+
 ## 0.1.0 — 2026-12-09
 
 - First version: work orders on the Hostio board (artifact db, collection `orders`).

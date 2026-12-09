@@ -1,5 +1,5 @@
 # Shared helpers for the hostio kit's hooks and the hostio-kit command.
-# POSIX sh + git only (works in Git Bash on Windows). Node is needed only on the backend.
+# POSIX sh + git (works in Git Bash on Windows). Node 20+ runs the CodeCanyon bridge and the backend scripts.
 
 HOSTIO_DEFAULT_BOARD="7951465b-65b7-4c6b-9685-727370e55074"
 

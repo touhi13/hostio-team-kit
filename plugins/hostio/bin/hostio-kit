@@ -19,7 +19,7 @@ case "$cmd" in
     case "${1:-}" in
       get) config_get "$ROOT" "${2:?key}" ;;
       set)
-        case "${2:-}" in team|board|name|spec_dir|fe_repo|mob_repo) ;; *) echo "keys: team board name spec_dir fe_repo mob_repo" >&2; exit 2;; esac
+        case "${2:-}" in team|board|name|spec_dir|be_repo|fe_repo|mob_repo|cc_cli|base_branch) ;; *) echo "keys: team board name spec_dir be_repo fe_repo mob_repo cc_cli base_branch" >&2; exit 2;; esac
         config_set "$ROOT" "$2" "${3:?value}" && echo "$2=$3" ;;
       *) sd=$(state_dir "$ROOT") && cat "$sd/config" 2>/dev/null ;;
     esac ;;
@@ -61,6 +61,12 @@ case "$cmd" in
     command -v node >/dev/null 2>&1 || { echo "node is needed for apply-status (backend only)" >&2; exit 1; }
     exec node "$SELF/../scripts/apply-status.mjs" --repo "$ROOT" "$@" ;;
   pending) pending_rows "$ROOT" ;;
+  state) state_dir "$ROOT" ;;
+  cc)
+    # Bridge to the CodeCanyon kit: locate | where | setup | check | rule | audit | orders
+    command -v node >/dev/null 2>&1 || { echo "node 20+ is needed (the CodeCanyon kit runs on it)" >&2; exit 2; }
+    sd=$(state_dir "$ROOT") || { echo "not a git repository: $ROOT" >&2; exit 2; }
+    exec node "$SELF/../scripts/codecanyon.mjs" "$@" --repo "$ROOT" --state "$sd" --team "$(detect_team "$ROOT")" --by "$("$0" whoami)" ;;
   published-add)
     # published-add ID SPECSHA [ID SPECSHA ...]
     sd=$(state_dir "$ROOT") || exit 1; touch "$sd/published"
@@ -78,7 +84,7 @@ case "$cmd" in
 hostio-kit <command>
   team | board | whoami | me-key | spec-dir | now
   req-id [from team]                       new request id, e.g. REQ-FE-20261209-3fa2
-  config [get <key> | set <key> <value>]   keys: team board name spec_dir fe_repo mob_repo
+  config [get <key> | set <key> <value>]   keys: team board name spec_dir be_repo fe_repo mob_repo cc_cli base_branch
   activate <ID> | deactivate | active      local "I am working on" marker
   branch <ID> <title...>                   branch name for a work order
   extract [extract-handover args]          backend: read task rows and guides
@@ -86,6 +92,11 @@ hostio-kit <command>
   pending                                  backend: rows not yet published (ID SHA STATUS)
   published-add <ID> <SHA> ...             backend: record what the board has
   snooze [hours] | unsnooze                pause the Stop hook reminders
+  state                                    this clone's kit folder (.git/hostio-kit)
+  cc locate | where | setup                the CodeCanyon kit: found? which codecanyon.json? (developer) create one
+  cc check [--rule ID] [--base REF]        CodeCanyon findings on the lines this work changed (exit 1 = blocking)
+  cc rule <ID>                             a CodeCanyon rule's why, fix and source
+  cc audit | cc orders --board FILE        owner: audit every part; board changes for that audit (JSON)
 EOF
     ;;
 esac

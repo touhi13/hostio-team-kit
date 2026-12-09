@@ -1,0 +1,35 @@
+{
+  "_about": "Developer copy of the Hostio codecanyon.json, written by `hostio-kit cc setup` with role developer. The owner's hostio-submission/codecanyon.json is the source of truth: keep brand and waivers here in step with it, and raise the kit version when they change.",
+  "product": "Hostio",
+  "version": "1.0.0",
+  "folder": "restaurant",
+  "marketplace": { "framework": "Laravel" },
+  "brand": {
+    "patterns": ["Hostio"],
+    "authorPatterns": ["kortana", "onest ?tech", "pachsho"],
+    "authorDomains": ["onesttech.com"]
+  },
+  "components": {
+    "backend": {
+      "team": "be",
+      "repo": "hostio",
+      "folder": "backend",
+      "about": "The API (Laravel), with its PHP packages",
+      "removeDev": ["laravel/boost", "laravel/pao"]
+    },
+    "frontend": {
+      "team": "fe",
+      "repo": "Restaurant-Hostio",
+      "folder": "frontend",
+      "about": "The web app (Next.js)"
+    },
+    "mobile": {
+      "team": "mob",
+      "repo": "hostio_pos_app",
+      "folder": "mobile",
+      "about": "The POS app (Flutter, Android and iOS)",
+      "stacks": ["flutter", "mobile"]
+    }
+  },
+  "waivers": []
+}
