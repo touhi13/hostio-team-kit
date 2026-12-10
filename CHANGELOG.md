@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 — 2026-12-10
+
+- Hooks found an old CodeCanyon kit (the install cache entry) and warned that it was missing: hooks get no plugin bin folders on PATH, so the bridge now also looks in the marketplace folder Claude Code loads the plugin from, and honours `CLAUDE_CONFIG_DIR`. 26 tests.
+
 ## 0.2.0 — 2026-12-09
 
 Works together with the CodeCanyon kit (plugin `codecanyon` 1.4.0-beta.2 or later).

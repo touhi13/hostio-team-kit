@@ -64,7 +64,11 @@ const place = (f) => (f.line ? `${f.file}:${f.line}` : String(f.file ?? '?'));
 
 // ---------------------------------------------------------------- the codecanyon CLI
 
-/** Candidate paths of cc.mjs, most explicit first. */
+/**
+ * Candidate paths of cc.mjs, most explicit first. Hooks do not get the plugins' bin folders on PATH,
+ * so the Claude Code registries come next: the marketplace's own folder (what a directory marketplace
+ * loads from), then the install cache, whose entry can name an older copy.
+ */
 export function cliCandidates({ env = process.env, config = {}, home = homedir() } = {}) {
   const out = [];
   if (env.HOSTIO_CC_CLI) out.push(env.HOSTIO_CC_CLI);
@@ -72,8 +76,21 @@ export function cliCandidates({ env = process.env, config = {}, home = homedir()
   for (const dir of String(env.PATH ?? env.Path ?? '').split(path.delimiter)) {
     if (dir) out.push(path.join(dir, 'cc.mjs'));
   }
+  const plugins = path.join(env.CLAUDE_CONFIG_DIR || path.join(home, '.claude'), 'plugins');
   try {
-    const installed = JSON.parse(readFileSync(path.join(home, '.claude', 'plugins', 'installed_plugins.json'), 'utf8'));
+    const known = JSON.parse(readFileSync(path.join(plugins, 'known_marketplaces.json'), 'utf8'));
+    for (const market of Object.values(known)) {
+      const root = market?.installLocation;
+      if (!root) continue;
+      try {
+        const manifest = JSON.parse(readFileSync(path.join(root, '.claude-plugin', 'marketplace.json'), 'utf8'));
+        const entry = (manifest.plugins ?? []).find((p) => p?.name === 'codecanyon' && typeof p.source === 'string');
+        if (entry) out.push(path.join(root, entry.source, 'bin', 'cc.mjs'));
+      } catch { /* not a marketplace we can read */ }
+    }
+  } catch { /* no marketplace registry here */ }
+  try {
+    const installed = JSON.parse(readFileSync(path.join(plugins, 'installed_plugins.json'), 'utf8'));
     for (const [key, entries] of Object.entries(installed.plugins ?? {})) {
       if (!key.startsWith('codecanyon@')) continue;
       for (const entry of [].concat(entries)) {

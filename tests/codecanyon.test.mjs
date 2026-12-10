@@ -105,6 +105,23 @@ test('locate: explicit path first, too old and wrong interface refused with the 
   assert.ok(cliCandidates({ env: { PATH: '' }, home }).some((p) => p.endsWith(join('x', 'bin', 'cc.mjs'))));
 });
 
+test('locate: a directory marketplace wins over a stale install-cache entry (hooks have no plugin bins on PATH)', () => {
+  const home = tmp('home');
+  const plugins = join(home, '.claude', 'plugins');
+  mkdirSync(plugins, { recursive: true });
+  const stale = fakeCli({ version: { name: 'codecanyon', version: '1.4.0-beta.1' } });
+  const market = tmp('market');
+  mkdirSync(join(market, '.claude-plugin'));
+  mkdirSync(join(market, 'plugins', 'codecanyon', 'bin'), { recursive: true });
+  writeFileSync(join(market, '.claude-plugin', 'marketplace.json'), JSON.stringify({ name: 'codecanyon-kit', plugins: [{ name: 'codecanyon', source: './plugins/codecanyon' }] }));
+  const fresh = fakeCli({ version: { name: 'codecanyon', version: '1.4.0-beta.2', interface: 1 } });
+  writeFileSync(join(market, 'plugins', 'codecanyon', 'bin', 'cc.mjs'), readFileSync(fresh.cli));
+  writeFileSync(join(plugins, 'known_marketplaces.json'), JSON.stringify({ 'codecanyon-kit': { installLocation: market }, broken: { installLocation: join(market, 'nope') } }));
+  writeFileSync(join(plugins, 'installed_plugins.json'), JSON.stringify({ plugins: { 'codecanyon@codecanyon-kit': [{ installPath: join(stale.cli, '..', '..') }] } }));
+  assert.equal(locate({ env: { PATH: '' }, home }).version, '1.4.0-beta.2');
+  assert.equal(locate({ env: { PATH: '', CLAUDE_CONFIG_DIR: join(home, '.claude') }, home: tmp('elsewhere') }).version, '1.4.0-beta.2', 'CLAUDE_CONFIG_DIR moves the registries');
+});
+
 test('cc check: blocks a new high on a changed line, passes when it is only in older code', () => {
   const { root } = feRepo();
   writeFileSync(join(root, 'a.ts'), 'one\ntwo changed\nthree\n');
