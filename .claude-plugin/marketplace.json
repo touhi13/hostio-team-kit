@@ -8,7 +8,7 @@
       "name": "hostio",
       "source": "./plugins/hostio",
       "description": "Work-order handover between the Hostio backend, frontend and mobile teams, on the shared Hostio board, with the CodeCanyon kit's checks built in.",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "dependencies": [{ "name": "codecanyon", "marketplace": "codecanyon-kit" }]
     }
   ]

@@ -1,6 +1,6 @@
 {
   "name": "hostio",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Hostio team kit: backend hands API changes over as work orders on the shared Hostio board; frontend and mobile pick them up, build, and hand them back with proof. Uses the CodeCanyon kit (plugin codecanyon) for code checks and audit work orders.",
   "author": { "name": "Onest Tech" },
   "keywords": ["hostio", "work-orders", "handover", "team", "codecanyon"]

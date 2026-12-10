@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 — 2026-12-10
+
+- Frontend developers never pull the backend repository: they connect to the owner's API and read the guides that the backend copies into `Restaurant-Hostio/docs`. `hostio-kit spec-dir` now reads the frontend repository's own `docs/` when it holds `frontend-guide-v*.md` (else `../hostio/docs` as before), `/hostio:next` no longer asks the frontend for the backend commit, and `/hostio:doctor`, `/hostio:handover` and the README say where the guides come from. 27 tests.
+
 ## 0.2.1 — 2026-12-10
 
 - Hooks found an old CodeCanyon kit (the install cache entry) and warned that it was missing: hooks get no plugin bin folders on PATH, so the bridge now also looks in the marketplace folder Claude Code loads the plugin from, and honours `CLAUDE_CONFIG_DIR`. 26 tests.

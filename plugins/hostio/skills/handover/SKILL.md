@@ -24,4 +24,4 @@ Load the `hostio:board` skill first and follow its writing rules.
 9. Record what the board now has: `hostio-kit published-add <ID> <SPECSHA> ...` for every order written or found unchanged.
 10. Report in a few lines: created, updated (spec changed), unchanged, skipped (missing spec), grouped by team. Say that the developers see them with `/hostio:next` and on the board page.
 
-The board does not replace the rules in `.ai/rules/app.md`: a new mobile guide version is still copied to `hostio-pos-mobile-docs` and `docs/mobile-app-kit/`, because the mobile developers read the specification there.
+The board does not replace the rules in `.ai/rules/app.md`: a new frontend guide is still copied to the frontend repository's `docs/` and committed there, and a new mobile guide version to `hostio-pos-mobile-docs` and `docs/mobile-app-kit/`, because the developers read the specification there, not in the backend repository.

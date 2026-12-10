@@ -85,3 +85,17 @@ test('helper ids are board-safe', () => {
   assert.match(kit(fe, 'req-id'), /^REQ-FE-\d{8}-[0-9a-f]{4}$/);
   assert.match(kit(fe, 'branch', 'FE-420', 'Transfer: the table!'), /^feat\/FE-420-transfer-the-table$/);
 });
+
+test('spec-dir: a frontend repo reads the guide copies in its own docs/', () => {
+  const base = mkdtempSync(join(tmpdir(), 'hostio-fe-'));
+  const fe = join(base, 'Restaurant-Hostio');
+  mkdirSync(join(fe, 'docs'), { recursive: true });
+  mkdirSync(join(base, 'hostio', 'docs'), { recursive: true });
+  writeFileSync(join(fe, 'package.json'), JSON.stringify({ dependencies: { next: '16.0.0' } }));
+  git(fe, 'init', '-q');
+
+  assert.match(kit(fe, 'spec-dir'), /hostio[\/]docs$/);
+
+  writeFileSync(join(fe, 'docs', 'frontend-guide-v70.md'), '# v70\n');
+  assert.match(kit(fe, 'spec-dir'), /Restaurant-Hostio[\/]docs$/);
+});

@@ -42,7 +42,7 @@ The team is detected from the repository (`artisan` + `docs/project-task-list.md
 
 1. Install Claude Code and sign in with the claude.ai account that the board is shared with (`/login`). The board is reached through the claude.ai artifacts tools. `/mcp` must list them; an API-key login does not get them.
 2. Clone the guides next to your repository:
-   - frontend: the backend repository `hostio` beside `Restaurant-Hostio` (the kit reads `../hostio/docs`);
+   - frontend: nothing to clone; the backend copies every guide into `Restaurant-Hostio/docs` (the kit reads it there, else `../hostio/docs`);
    - mobile: `hostio-pos-mobile-docs` beside `hostio_pos_app`.
    Different layout: `hostio-kit config set spec_dir <folder with the guides>`.
 3. Add both marketplaces once per machine (Node.js 20 or later must be installed; the CodeCanyon kit runs on it):
@@ -135,7 +135,7 @@ The developer config comes from `plugins/hostio/codecanyon/hostio.json` (product
 | "tool not found" for `db_get` | Sign in with the claude.ai account (`/login`); check `/mcp` lists the artifacts tools |
 | Claim or hand-in refused | The board owner must share the board with you as Editor |
 | Wrong team | `hostio-kit config set team fe` |
-| Guide not found | `hostio-kit config set spec_dir <folder>`, or pull the backend / mobile-docs repository |
+| Guide not found | Pull the frontend repository or `hostio-pos-mobile-docs`, or `hostio-kit config set spec_dir <folder>` |
 | Stop hook keeps asking (backend) | Run `/hostio:handover`, or `hostio-kit snooze 4` if the rows are not ready |
 | "CodeCanyon kit … is needed" | `claude plugin marketplace add touhi13/codecanyon-kit`, `claude plugin install codecanyon@codecanyon-kit --scope local`, `/reload-plugins`; "too old" → `claude plugin update codecanyon@codecanyon-kit` |
 | `cc check` says no codecanyon.json covers the repository | `hostio-kit cc setup` (developer machines only) |

@@ -29,7 +29,7 @@ case "$cmd" in
     if [ -z "$d" ]; then
       case "$(detect_team "$ROOT")" in
         be) d="$ROOT/docs" ;;
-        fe) d="$ROOT/../hostio/docs" ;;
+        fe) if ls "$ROOT"/docs/frontend-guide-v*.md >/dev/null 2>&1; then d="$ROOT/docs"; else d="$ROOT/../hostio/docs"; fi ;;
         mob) if [ -d "$ROOT/../hostio-pos-mobile-docs" ]; then d="$ROOT/../hostio-pos-mobile-docs"; else d="$ROOT/../hostio/docs"; fi ;;
       esac
     fi
