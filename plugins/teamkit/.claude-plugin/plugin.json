@@ -1,6 +1,6 @@
 {
   "name": "teamkit",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Work-order handover between the teams of any project: the lead team publishes work orders on that project's own board, the other teams pick them up, build, and hand them back with proof, by hand or in automatic mode. Does nothing until a project is set up with /teamkit:init.",
   "author": { "name": "Onest Tech" },
   "keywords": ["work-orders", "handover", "team"]

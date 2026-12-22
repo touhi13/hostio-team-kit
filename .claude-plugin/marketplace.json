@@ -15,7 +15,7 @@
       "name": "teamkit",
       "source": "./plugins/teamkit",
       "description": "The same work-order handover for any other project: its own teams, docs and board, set up with /teamkit:init. Does nothing in a repository without a project config.",
-      "version": "0.2.0"
+      "version": "0.2.1"
     }
   ]
 }

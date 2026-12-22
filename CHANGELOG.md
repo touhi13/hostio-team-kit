@@ -1,5 +1,10 @@
 # Changelog
 
+## teamkit 0.2.1 — 2026-12-22
+
+- Fix: the `teamkit` command was committed from Windows without its executable bit, so macOS and Linux answered "permission denied". A test now checks the mode of both kits' commands in git.
+- The tests no longer fail on macOS, where the temporary folder has two names (`/var` and `/private/var`).
+
 ## teamkit 0.2.0 — 2026-12-22
 
 - Automatic mode: `/teamkit:auto`, `teamkit ship-docs`, `signal`, `watch`, `start`, `auto`, `docs-ok`. The Stop hook asks for a handover after API commits and keeps an automatic session waiting for wake-ups.

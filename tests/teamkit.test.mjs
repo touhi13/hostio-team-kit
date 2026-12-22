@@ -1,7 +1,7 @@
 // The generic kit: project config, no default board, hooks silent without a project, handover and hand-in.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync, execFileSync } from 'node:child_process';
@@ -27,7 +27,7 @@ const git = (root, ...args) => execFileSync('git', ['-C', root, '-c', 'user.name
 const commit = (root, name) => { writeFileSync(join(root, name), 'x'); git(root, 'add', '.'); git(root, 'commit', '-qm', name); };
 
 function repos(config = project()) {
-  const base = mkdtempSync(join(tmpdir(), 'teamkit test-'));
+  const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'teamkit test-'))); // git answers with the real path
   const file = join(base, 'project.json');
   writeFileSync(file, JSON.stringify(config));
   const out = { base, file };
@@ -139,4 +139,11 @@ test('codecanyon is off unless configured, and then uses the project\'s own prod
   assert.equal(plan.ops[0].id, 'CC-WEB-CODE-DEBUG');
   assert.equal(plan.ops[0].doc.history[0].team, 'api');
   assert.doesNotMatch(JSON.stringify(plan), /SECRET/);
+});
+
+test('the commands are executable in git, or macOS and Linux refuse to run them', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const files = execFileSync('git', ['-C', root, 'ls-files', '-s', '--', 'plugins/*/bin/*'], { encoding: 'utf8' }).trim().split('\n');
+  assert.equal(files.length, 2);
+  for (const line of files) assert.match(line, /^100755 /, line);
 });
