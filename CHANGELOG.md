@@ -1,5 +1,16 @@
 # Changelog
 
+## teamkit 0.2.0 — 2026-12-22
+
+- Automatic mode: `/teamkit:auto`, `teamkit ship-docs`, `signal`, `watch`, `start`, `auto`, `docs-ok`. The Stop hook asks for a handover after API commits and keeps an automatic session waiting for wake-ups.
+- `/teamkit:init` creates the board first and `teamkit share` pushes the config with its link to every repository.
+- `/teamkit:handover` writes missing guides and task rows itself and delivers them before publishing.
+
+## teamkit 0.1.0 — 2026-12-22
+
+- New plugin `teamkit`: the same work-order handover for any other project, with its own teams, docs and board from a project config (`/teamkit:init`). No default board: without a config the hooks are silent and every command refuses. CodeCanyon checks are optional per project.
+- The `hostio` plugin is unchanged (still 0.2.2).
+
 ## 0.2.2 — 2026-12-10
 
 - Frontend developers never pull the backend repository: they connect to the owner's API and read the guides that the backend copies into `Restaurant-Hostio/docs`. `hostio-kit spec-dir` now reads the frontend repository's own `docs/` when it holds `frontend-guide-v*.md` (else `../hostio/docs` as before), `/hostio:next` no longer asks the frontend for the backend commit, and `/hostio:doctor`, `/hostio:handover` and the README say where the guides come from. 27 tests.

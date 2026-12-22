@@ -24,6 +24,18 @@ owner: /hostio:audit ────────► orders/CC-FE-NXT-IMAGES ──�
    API, web and app)          → done; back after a merged fix → open
 ```
 
+## Other projects: the `teamkit` plugin
+
+This marketplace also holds `teamkit`, the same workflow for any other project. Hostio keeps using `hostio`; do not set up `teamkit` in the Hostio repositories.
+
+1. Install once per machine: `claude plugin install teamkit@hostio-team`. It stays silent in every repository without a project config.
+2. In the new project's lead repository (usually the API), run `/teamkit:init`. It writes the project config (teams, repository folders, ID prefixes, guides, checks, CodeCanyon on or off) and creates that project's own board, and pushes the config with the board link to every repository; colleagues get it by pulling. The board owner still shares the board by hand.
+3. `/teamkit:auto` runs a side by itself; without it `/teamkit:doctor`, `/teamkit:handover`, `/teamkit:next`, `/teamkit:done`, `/teamkit:sync` work as described below for `/hostio:*`.
+
+**Automatic mode.** Each person runs `/teamkit:auto` once in a session that stays open. The lead's Claude notices API commits, writes the guide and task rows, commits and pushes them (`teamkit ship-docs` also puts the guides on the other repositories' main branch), publishes the orders and wakes the teams. Their Claude fetches, claims, builds, tests, pushes its branch and hands in; the lead's Claude checks commit, tests and diff, then accepts or sends back. Between rounds `teamkit watch` waits without tokens: it looks every minute for a marker ref (`refs/teamkit/<team>`, no branch, no CI), and every 30 minutes a heartbeat checks the board anyway. The project config says what may happen without asking: `auto.push`, `auto.accept`, `auto.merge` (off by default), `auto.maxOrders`. It never forces a push, skips git hooks or discards uncommitted work.
+
+The config is `.git/teamkit/project.json` (this clone only) or `.claude/teamkit.json` (committed, shared). There is no default board, so work can never land on another project's board by mistake. The plugin does not share code with `hostio`: a fix to a script both have goes into both.
+
 ## Who uses what
 
 | Person | Repository | Main commands |
@@ -123,7 +135,7 @@ The developer config comes from `plugins/hostio/codecanyon/hostio.json` (product
 
 ## Updating the kit
 
-1. Change the plugin, run `node --test tests/*.test.mjs` and `claude plugin validate ./plugins/hostio`.
+1. Change the plugin, run `node --test tests/*.test.mjs` and `claude plugin validate ./plugins/hostio` (or `./plugins/teamkit`; each plugin has its own version).
 2. Bump `version` in `plugins/hostio/.claude-plugin/plugin.json` and in `.claude-plugin/marketplace.json`, add a line to `CHANGELOG.md`, commit and push.
 3. Developers run `claude plugin marketplace update hostio-team`, then `/reload-plugins` in an open session.
 

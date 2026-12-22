@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>PROJECT_NAME board</title>
+<meta name="claude:search" content="Work-order board for a software project. Lists each team's work orders by status with assignee, checks, proof and blockers. A kanban style tracker that people read and Claude Code updates.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f6efec);--soft:light-dark(#f3f1f0,#221a17);--mute:light-dark(#5c5653,#b8aaa4);--hot:light-dark(#d93a0b,#ff7a55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:20px 16px}
+h1{font:800 44px/1.05 "Sofia Sans Condensed",sans-serif;margin:0 0 16px}
+h2{font:800 24px/1.1 "Sofia Sans Condensed",sans-serif;margin:28px 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+select,input{font:inherit;min-height:44px;padding:0 12px;border:1px solid var(--mute);background:var(--bg);color:var(--ink);border-radius:4px;flex:1 1 180px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.list{display:grid;gap:8px}
+details{background:var(--soft);border-radius:4px}
+summary{padding:12px 14px;cursor:pointer;min-height:44px;overflow-wrap:anywhere}
+summary b{margin-right:8px}summary span{color:var(--mute);font-size:14px;margin-left:8px}
+.in{padding:0 14px 14px;overflow-wrap:anywhere}.in p{margin:6px 0}.in b{font-weight:600}
+.blocked h2{color:var(--hot)}
+</style></head><body>
+<header><h1>PROJECT_NAME board</h1><div class="bar"><select id="team" aria-label="Team"><option value="">All teams</option></select><input id="find" type="search" placeholder="Search ID, title or person" aria-label="Search"></div></header>
+<main id="out" aria-live="polite"><p>Loading work orders…</p></main>
+<script>{
+const $=i=>document.getElementById(i),names={blocked:'Blocked',review:'Waiting for acceptance',in_progress:'In progress',open:'Open',done:'Done',cancelled:'Cancelled'};
+const el=(t,x,...k)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;e.append(...k);return e};
+let rows=[],loaded=false;
+const say=t=>$('out').replaceChildren(el('p',t));
+const line=(k,v)=>{if(v==null||v===''||(Array.isArray(v)&&!v.length))return null;return el('p',null,el('b',k+': '),Array.isArray(v)?v.join(' · '):String(v))};
+function card(o){
+  const d=el('details');d.dataset.id=o.id;
+  d.append(el('summary',null,el('b',o.id),o.title||'',el('span',[o.team,o.assignee,o.needsRecheck?'needs recheck':''].filter(Boolean).join(' · '))));
+  const p=o.proof||{},b=o.blocked||{},g=o.guide||{};
+  d.append(el('div',null,...[line('Task',o.task),line('Epic',o.epicHeading),line('Specification',g.refs),line('Acceptance',o.acceptance),line('Blocked by',b.reason),line('Request',b.requestId),line('Commit',p.commit),line('Branch',p.branch),line('Pull request',p.pr),line('Checks',p.checks),line('Evidence',p.acceptance),line('Updated',o.updatedAt)].filter(Boolean)));
+  d.lastChild.className='in';return d;
+}
+function draw(){
+  if(!loaded)return;
+  const open=new Set([...document.querySelectorAll('details[open]')].map(d=>d.dataset.id)),t=$('team').value,q=$('find').value.trim().toLowerCase();
+  const teams=[...new Set(rows.map(o=>o.team).filter(Boolean))].sort();
+  if($('team').options.length!==teams.length+1){$('team').replaceChildren(new Option('All teams',''),...teams.map(x=>new Option(x,x)));$('team').value=teams.includes(t)?t:''}
+  const seen=rows.filter(o=>(!t||o.team===t)&&(!q||[o.id,o.title,o.assignee].join(' ').toLowerCase().includes(q)));
+  if(!rows.length)return say('No work orders yet. The lead team publishes them with /teamkit:handover.');
+  if(!seen.length)return say('No work order matches.');
+  $('out').replaceChildren(...Object.keys(names).flatMap(s=>{
+    const list=seen.filter(o=>o.status===s).sort((a,b)=>String(a.id).localeCompare(String(b.id),'en',{numeric:true}));
+    if(!list.length)return [];
+    const box=el('section',null,el('h2',`${names[s]} (${list.length})`),el('div',null,...list.map(card)));box.className=s;box.lastChild.className='list';return [box];
+  }));
+  for(const d of document.querySelectorAll('details'))if(open.has(d.dataset.id))d.open=true;
+}
+$('team').addEventListener('change',draw);$('find').addEventListener('input',draw);
+const slow=setTimeout(()=>{if(!loaded)say('The board did not load yet. Sign in to claude.ai with an account it is shared with, then reload.')},10000);
+(async()=>{
+  const db=await window.claude?.use?.('db');
+  if(!db){clearTimeout(slow);return say('The board needs a signed-in claude.ai account it is shared with.')}
+  db.collection('orders').onSnapshot(s=>{clearTimeout(slow);loaded=true;rows=s.docs.map(d=>({id:d.id,...d.data()}));draw()},()=>{clearTimeout(slow);if(!loaded)say('The board could not be read. Reload to try again.')});
+})();
+}</script></body></html>

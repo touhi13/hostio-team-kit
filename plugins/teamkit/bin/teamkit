@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# teamkit: the deterministic helpers the teamkit skills call through Bash. Needs Node 20+.
+command -v node >/dev/null 2>&1 || { echo "teamkit needs Node.js 20 or later" >&2; exit 2; }
+exec node "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/../scripts/kit.mjs" "$@"

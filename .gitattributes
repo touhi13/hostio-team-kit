@@ -1,6 +1,7 @@
 * text=auto eol=lf
 *.sh text eol=lf
 plugins/hostio/bin/* text eol=lf
+plugins/teamkit/bin/* text eol=lf
 *.mjs text eol=lf
 *.md text eol=lf
 *.json text eol=lf

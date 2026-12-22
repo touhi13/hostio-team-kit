@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "name": "My project",
+  "board": "<slug of this project's own board>",
+  "boardUrl": "https://claude.ai/artifact/...",
+  "docs": "docs",
+  "taskList": "docs/project-task-list.md",
+  "openapi": "docs/openapi.json",
+  "auto": { "push": true, "accept": true, "merge": false, "pollSeconds": 60, "heartbeatMinutes": 30, "maxOrders": 10, "apiPaths": ["app", "routes"] },
+  "teams": {
+    "be": { "name": "backend (Laravel API)", "repo": "my-project-api", "lead": true, "checks": ["php artisan test --compact"] },
+    "fe": { "name": "frontend (Next.js)", "repo": "my-project-web", "prefix": "FE", "guide": "frontend-guide", "specDirs": ["docs"], "checks": ["pnpm lint", "pnpm test"] }
+  },
+  "codecanyon": false
+}
